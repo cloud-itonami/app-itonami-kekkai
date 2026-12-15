@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kekkai
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kekkaigovernedtailnet.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kekkai")
+  (:iri-base "https://itonami.cloud/ns/kekkai-governed-tailnet#")
+
+  (class :kekkai-governed-tailnet/KekkaiPolicyRule
+    (:extends [:kotoba/Resource])
+    (:implements [:kekkai-governed-tailnet/DomainGovernedArtifact])
+    (:primary-key :kekkai-governed-tailnet/entityId)
+    (:required [:kekkai-governed-tailnet/entityId :kekkai-governed-tailnet/ruleName :kekkai-governed-tailnet/organisationBoundary :kekkai-governed-tailnet/refusalReasonCode :kekkai-governed-tailnet/denyByDefault :kekkai-governed-tailnet/lastEvaluatedAt])
+    (:invariant "The kekkai.acl function must produce identical decisions on both the control plane and this mount; any divergence means this surface is wron")
+    (:meaning "Pure policy evaluation function shared between the control plane (TailnetGovernor) and this edge mount, ensuring no second implementation dr"))
+
+  (class :kekkai-governed-tailnet/NetmapEnvelope
+    (:extends [:kotoba/Resource])
+    (:implements [:kekkai-governed-tailnet/DomainGovernedArtifact])
+    (:primary-key :kekkai-governed-tailnet/entityId)
+    (:required [:kekkai-governed-tailnet/entityId :kekkai-governed-tailnet/signatureAlgorithm :kekkai-governed-tailnet/crossRepoByteParity :kekkai-governed-tailnet/issuedAt :kekkai-governed-tailnet/verifiedAt :kekkai-governed-tailnet/verificationStatus])
+    (:invariant "No request may pass through without an explicit matching allow rule; absence of a rule always results in denial.")
+    (:meaning "Enforces that all ACL evaluation defaults to denial unless an explicit allow rule matches, with three distinct refusal reasons."))
+
+  (class :kekkai-governed-tailnet/PaymentGate
+    (:extends [:kotoba/Resource])
+    (:implements [:kekkai-governed-tailnet/DomainGovernedArtifact])
+    (:primary-key :kekkai-governed-tailnet/entityId)
+    (:required [:kekkai-governed-tailnet/entityId :kekkai-governed-tailnet/endpointPath :kekkai-governed-tailnet/facilitatorAddress :kekkai-governed-tailnet/isFree :kekkai-governed-tailnet/lastChargeAt :kekkai-governed-tailnet/chargeCount])
+    (:invariant "No object in this ontology may reference or store a private signing key; the edge surface is read-only with respect to key material.")
+    (:meaning "Guarantees that this public mount holds no signing key and cannot issue netmaps — issuance stays exclusively on the control plane."))
+
+  (class :kekkai-governed-tailnet/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:kekkai-governed-tailnet/DomainGovernedArtifact])
+    (:primary-key :kekkai-governed-tailnet/entityId)
+    (:required [:kekkai-governed-tailnet/entityId :kekkai-governed-tailnet/eventType :kekkai-governed-tailnet/outcome :kekkai-governed-tailnet/recordedAt :kekkai-governed-tailnet/ledgerIndex :kekkai-governed-tailnet/isImmutable])
+    (:invariant "Once an AuditLedgerEntry has isImmutable set to true, no subsequent action may modify its properties or remove it from the ledger.")
+    (:meaning "Ensures the audit ledger is strictly append-only, with each entry immutable once sealed."))
+
+  (class :kekkai-governed-tailnet/TailnetNode
+    (:extends [:kotoba/Resource])
+    (:implements [:kekkai-governed-tailnet/DomainGovernedArtifact])
+    (:primary-key :kekkai-governed-tailnet/entityId)
+    (:required [:kekkai-governed-tailnet/entityId :kekkai-governed-tailnet/nodeName :kekkai-governed-tailnet/connectionState :kekkai-governed-tailnet/lastSeenAt :kekkai-governed-tailnet/isSelfHosted :kekkai-governed-tailnet/noiseSessionActive])
+    (:invariant "A NetmapEnvelope with crossRepoByteParity set to false must never be served to consumers; it must be flagged and rejected.")
+    (:meaning "Validates that netmap envelopes published by this mount are byte-for-byte identical to those from kotoba-lang/kekkai."))
+
+  (class :kekkai-governed-tailnet/BlueprintPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:kekkai-governed-tailnet/DomainGovernedArtifact])
+    (:primary-key :kekkai-governed-tailnet/entityId)
+    (:required [:kekkai-governed-tailnet/entityId :kekkai-governed-tailnet/phaseName :kekkai-governed-tailnet/phaseStatus :kekkai-governed-tailnet/startedAt :kekkai-governed-tailnet/completedAt :kekkai-governed-tailnet/isPublicOss])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A phase in the kekkai Open Business Blueprint lifecycle, tracking implementation status and governance milestones."))
+
+  (relation :kekkai-governed-tailnet/policyRuleEvaluatesNode
+    (:from :kekkai-governed-tailnet/KekkaiPolicyRule)
+    (:to :kekkai-governed-tailnet/TailnetNode)
+    (:foreign-key :kekkai-governed-tailnet/entityId))
+
+  (relation :kekkai-governed-tailnet/netmapEnvelopeCoversNode
+    (:from :kekkai-governed-tailnet/NetmapEnvelope)
+    (:to :kekkai-governed-tailnet/TailnetNode)
+    (:foreign-key :kekkai-governed-tailnet/entityId))
+
+  (relation :kekkai-governed-tailnet/paymentGateRecordsEntry
+    (:from :kekkai-governed-tailnet/PaymentGate)
+    (:to :kekkai-governed-tailnet/AuditLedgerEntry)
+    (:foreign-key :kekkai-governed-tailnet/entityId))
+
+  (relation :kekkai-governed-tailnet/policyRuleProducesEntry
+    (:from :kekkai-governed-tailnet/KekkaiPolicyRule)
+    (:to :kekkai-governed-tailnet/AuditLedgerEntry)
+    (:foreign-key :kekkai-governed-tailnet/entityId))
+
+  (relation :kekkai-governed-tailnet/blueprintPhaseGovernsNode
+    (:from :kekkai-governed-tailnet/BlueprintPhase)
+    (:to :kekkai-governed-tailnet/TailnetNode)
+    (:foreign-key :kekkai-governed-tailnet/entityId))
+
+  (action :kekkai-governed-tailnet/evaluate-policy-rule
+    (:target :kekkai-governed-tailnet/KekkaiPolicyRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-evaluates a kekkai.acl policy rule against the current tailnet state, updating lastEvaluatedAt and recording the outcome in the audit ledger."))
+
+  (action :kekkai-governed-tailnet/verify-netmap-envelope
+    (:target :kekkai-governed-tailnet/NetmapEnvelope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies the Ed25519 signature and cross-repo byte parity of a netmap envelope, updating verificationStatus and verifiedAt."))
+
+  (action :kekkai-governed-tailnet/charge-payment-gate
+    (:target :kekkai-governed-tailnet/PaymentGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Processes an x402 payment charge through the gate, incrementing chargeCount and updating lastChargeAt."))
+
+  (action :kekkai-governed-tailnet/append-audit-entry
+    (:target :kekkai-governed-tailnet/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the append-only audit ledger, assigning the next ledgerIndex and sealing the record."))
+
+  (action :kekkai-governed-tailnet/register-tailnet-node
+    (:target :kekkai-governed-tailnet/TailnetNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new node in the governed tailnet, establishing its MagicDNS name and initial connection state."))
+
+  (action :kekkai-governed-tailnet/advance-blueprint-phase
+    (:target :kekkai-governed-tailnet/BlueprintPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a blueprint phase to the next status, recording startedAt or completedAt as appropriate."))
+
+)
