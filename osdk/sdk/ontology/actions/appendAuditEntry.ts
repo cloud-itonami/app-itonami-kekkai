@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendAuditEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,23 +59,29 @@ export namespace appendAuditEntry {
       nullable: true;
       type: 'boolean';
     };
-    ledgerIndex: {
-      displayName: 'LedgerIndex';
+    occurredAt: {
+      displayName: 'OccurredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    outcome: {
-      displayName: 'Outcome';
+    payloadHash: {
+      displayName: 'PayloadHash';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recordedAt: {
-      displayName: 'RecordedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,11 @@ export namespace appendAuditEntry {
   };
 
   /**
-   * Appends a new immutable entry to the append-only audit ledger, assigning the next ledgerIndex and sealing the record.
+   * Appends a new immutable entry to the append-only audit ledger recording a governance event.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,11 +117,13 @@ export namespace appendAuditEntry {
 
     readonly isImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly ledgerIndex?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly occurredAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly outcome: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly payloadHash: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace appendAuditEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new immutable entry to the append-only audit ledger, assigning the next ledgerIndex and sealing the record.
+     * Appends a new immutable entry to the append-only audit ledger recording a governance event.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendAuditEntry.Params,
@@ -132,12 +148,13 @@ export namespace appendAuditEntry {
 }
 
 /**
- * Appends a new immutable entry to the append-only audit ledger, assigning the next ledgerIndex and sealing the record.
+ * Appends a new immutable entry to the append-only audit ledger recording a governance event.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -145,16 +162,17 @@ export namespace appendAuditEntry {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isImmutable]
- * @param {ActionParam.PrimitiveType<"integer">} [ledgerIndex]
- * @param {ActionParam.PrimitiveType<"string">} outcome
- * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} occurredAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} payloadHash
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendAuditEntry extends ActionDefinition<appendAuditEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendAuditEntry';
-    description: 'Appends a new immutable entry to the append-only audit ledger, assigning the next ledgerIndex and sealing the record.';
+    description: 'Appends a new immutable entry to the append-only audit ledger recording a governance event.';
     displayName: 'Append Audit Entry';
     modifiedEntities: {
       AuditLedgerEntry: {

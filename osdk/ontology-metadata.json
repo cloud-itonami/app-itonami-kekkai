@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-blueprint-phase": {
       "apiName": "advance-blueprint-phase",
-      "description": "Transitions a blueprint phase to the next status, recording startedAt or completedAt as appropriate.",
+      "description": "Moves the blueprint to the next phase, marking the current phase as no longer active and activating the successor.",
       "displayName": "Advance Blueprint Phase",
       "operations": [
         {
@@ -11,12 +11,21 @@
         }
       ],
       "parameters": {
-        "completedAt": {
+        "activatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CompletedAt",
+          "displayName": "ActivatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -109,40 +118,49 @@
             }
           }
         },
-        "isPublicOss": {
+        "isCurrent": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublicOss",
+          "displayName": "IsCurrent",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "phaseName": {
+        "phaseLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PhaseName",
+          "displayName": "PhaseLabel",
           "required": true,
           "typeClasses": []
         },
-        "phaseStatus": {
+        "phaseNumber": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PhaseNumber",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PhaseStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "startedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "StartedAt",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "append-audit-entry": {
       "apiName": "append-audit-entry",
-      "description": "Appends a new immutable entry to the append-only audit ledger, assigning the next ledgerIndex and sealing the record.",
+      "description": "Appends a new immutable entry to the append-only audit ledger recording a governance event.",
       "displayName": "Append Audit Entry",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -285,31 +312,40 @@
           "required": false,
           "typeClasses": []
         },
-        "ledgerIndex": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "LedgerIndex",
-          "required": false,
-          "typeClasses": []
-        },
-        "outcome": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Outcome",
-          "required": true,
-          "typeClasses": []
-        },
-        "recordedAt": {
+        "occurredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RecordedAt",
+          "displayName": "OccurredAt",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayloadHash",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +372,7 @@
     },
     "charge-payment-gate": {
       "apiName": "charge-payment-gate",
-      "description": "Processes an x402 payment charge through the gate, incrementing chargeCount and updating lastChargeAt.",
+      "description": "Initiates an x402 charge against the facilitator for a metered API request and records the payment outcome.",
       "displayName": "Charge Payment Gate",
       "operations": [
         {
@@ -345,12 +381,21 @@
         }
       ],
       "parameters": {
-        "chargeCount": {
+        "amountWei": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "ChargeCount",
+          "displayName": "AmountWei",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -369,15 +414,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointPath",
           "required": true,
           "typeClasses": []
         },
@@ -417,12 +453,12 @@
             }
           }
         },
-        "facilitatorAddress": {
+        "facilitatorUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FacilitatorAddress",
+          "displayName": "FacilitatorUrl",
           "required": true,
           "typeClasses": []
         },
@@ -461,21 +497,39 @@
             }
           }
         },
-        "isFree": {
+        "isCharged": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsFree",
+          "displayName": "IsCharged",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payToAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayToAddress",
           "required": true,
           "typeClasses": []
         },
-        "lastChargeAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastChargeAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +557,7 @@
     },
     "evaluate-policy-rule": {
       "apiName": "evaluate-policy-rule",
-      "description": "Re-evaluates a kekkai.acl policy rule against the current tailnet state, updating lastEvaluatedAt and recording the outcome in the audit ledger.",
+      "description": "Runs the kekkai.acl deny-by-default evaluation against a proposed request and records the decision outcome.",
       "displayName": "Evaluate Policy Rule",
       "operations": [
         {
@@ -512,6 +566,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -521,13 +584,13 @@
           "required": true,
           "typeClasses": []
         },
-        "denyByDefault": {
+        "decision": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "DenyByDefault",
-          "required": false,
+          "displayName": "Decision",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -546,6 +609,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "evaluationCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EvaluationCount",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -610,31 +682,31 @@
             }
           }
         },
-        "lastEvaluatedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastEvaluatedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "organisationBoundary": {
+        "refusalReason": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrganisationBoundary",
+          "displayName": "RefusalReason",
           "required": true,
           "typeClasses": []
         },
-        "refusalReasonCode": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RefusalReasonCode",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "ruleName": {
@@ -670,7 +742,7 @@
     },
     "register-tailnet-node": {
       "apiName": "register-tailnet-node",
-      "description": "Registers a new node in the governed tailnet, establishing its MagicDNS name and initial connection state.",
+      "description": "Registers a new node in the zero-trust mesh overlay and initiates the admission check sequence.",
       "displayName": "Register Tailnet Node",
       "operations": [
         {
@@ -679,13 +751,13 @@
         }
       ],
       "parameters": {
-        "connectionState": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConnectionState",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -777,21 +849,12 @@
             }
           }
         },
-        "isSelfHosted": {
+        "isAdmitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSelfHosted",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastSeenAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSeenAt",
+          "displayName": "IsAdmitted",
           "required": true,
           "typeClasses": []
         },
@@ -804,12 +867,39 @@
           "required": true,
           "typeClasses": []
         },
-        "noiseSessionActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "NoiseSessionActive",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "publicKeyFingerprint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PublicKeyFingerprint",
+          "required": true,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -837,7 +927,7 @@
     },
     "verify-netmap-envelope": {
       "apiName": "verify-netmap-envelope",
-      "description": "Verifies the Ed25519 signature and cross-repo byte parity of a netmap envelope, updating verificationStatus and verifiedAt.",
+      "description": "Verifies the Ed25519 signature on a netmap envelope and confirms cross-repo byte parity with the control plane.",
       "displayName": "Verify Netmap Envelope",
       "operations": [
         {
@@ -846,21 +936,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "crossRepoByteParity": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "CrossRepoByteParity",
           "required": true,
           "typeClasses": []
         },
@@ -944,6 +1034,15 @@
             }
           }
         },
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
+          "required": true,
+          "typeClasses": []
+        },
         "issuedAt": {
           "dataType": {
             "type": "timestamp"
@@ -951,6 +1050,24 @@
           "description": "",
           "displayName": "IssuedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "signatureAlgorithm": {
@@ -980,15 +1097,6 @@
           "required": true,
           "typeClasses": []
         },
-        "verificationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": false,
-          "typeClasses": []
-        },
         "verifiedAt": {
           "dataType": {
             "type": "timestamp"
@@ -1005,117 +1113,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kekkai under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AuditLedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,21 +1224,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "recordingGate",
+          "apiName": "recordedGate",
           "cardinality": "ONE",
-          "displayName": "recordingGate",
+          "displayName": "recordedGate",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PaymentGate.payment-gate-records-entry.AuditLedgerEntry",
+          "linkTypeRid": "ri.PaymentGate.payment-gate-records-audit-entry.AuditLedgerEntry",
           "objectTypeApiName": "PaymentGate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "producingRule",
-          "cardinality": "ONE",
-          "displayName": "producingRule",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KekkaiPolicyRule.policy-rule-produces-entry.AuditLedgerEntry",
-          "objectTypeApiName": "KekkaiPolicyRule",
           "status": "ACTIVE"
         }
       ],
@@ -1146,7 +1237,7 @@
         "aliases": [],
         "apiName": "AuditLedgerEntry",
         "datasources": [],
-        "description": "An append-only ledger record capturing policy decisions, envelope verifications, and payment events for transparency.",
+        "description": "An append-only ledger entry recording governance decisions, policy evaluations, and payment events.",
         "displayName": "Audit Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1156,6 +1247,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditLedgerEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1240,36 +1343,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ledgerIndex": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "LedgerIndex",
-            "rid": "ri.AuditLedgerEntry.ledgerIndex",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "outcome": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Outcome",
-            "rid": "ri.AuditLedgerEntry.outcome",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "recordedAt": {
+          "occurredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RecordedAt",
-            "rid": "ri.AuditLedgerEntry.recordedAt",
+            "displayName": "OccurredAt",
+            "rid": "ri.AuditLedgerEntry.occurredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditLedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayloadHash",
+            "rid": "ri.AuditLedgerEntry.payloadHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditLedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1310,7 +1425,7 @@
     "BlueprintPhase": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1319,11 +1434,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedNodes",
+          "apiName": "policyRules",
           "cardinality": "MANY",
-          "displayName": "governedNodes",
-          "linkTypeRid": "ri.BlueprintPhase.blueprint-phase-governs-node.TailnetNode",
-          "objectTypeApiName": "TailnetNode",
+          "displayName": "policyRules",
+          "linkTypeRid": "ri.BlueprintPhase.blueprint-phase-has-policy-rule.KekkaiPolicyRule",
+          "objectTypeApiName": "KekkaiPolicyRule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kekkai-tailnet-governance-to-repository-anchor.BlueprintPhase",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kekkai-tailnet-governance-to-canonical-parent.BlueprintPhase",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1331,7 +1464,7 @@
         "aliases": [],
         "apiName": "BlueprintPhase",
         "datasources": [],
-        "description": "A phase in the kekkai Open Business Blueprint lifecycle, tracking implementation status and governance milestones.",
+        "description": "A discrete phase in the Open Business Blueprint lifecycle for the kekkai mount, tracking progression from partial to implemented.",
         "displayName": "Blueprint Phase",
         "icon": {
           "color": "#2D72D2",
@@ -1341,12 +1474,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completedAt": {
+          "activatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CompletedAt",
-            "rid": "ri.BlueprintPhase.completedAt",
+            "displayName": "ActivatedAt",
+            "rid": "ri.BlueprintPhase.activatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BlueprintPhase.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1413,48 +1558,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublicOss": {
+          "isCurrent": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublicOss",
-            "rid": "ri.BlueprintPhase.isPublicOss",
+            "displayName": "IsCurrent",
+            "rid": "ri.BlueprintPhase.isCurrent",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "phaseName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PhaseName",
-            "rid": "ri.BlueprintPhase.phaseName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BlueprintPhase.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "phaseStatus": {
+          "phaseLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PhaseStatus",
-            "rid": "ri.BlueprintPhase.phaseStatus",
+            "displayName": "PhaseLabel",
+            "rid": "ri.BlueprintPhase.phaseLabel",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "phaseNumber": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.BlueprintPhase.startedAt",
+            "displayName": "PhaseNumber",
+            "rid": "ri.BlueprintPhase.phaseNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BlueprintPhase.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1495,7 +1652,7 @@
     "KekkaiPolicyRule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1504,19 +1661,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatedNodes",
-          "cardinality": "MANY",
-          "displayName": "evaluatedNodes",
-          "linkTypeRid": "ri.KekkaiPolicyRule.policy-rule-evaluates-node.TailnetNode",
-          "objectTypeApiName": "TailnetNode",
+          "apiName": "governingPhase",
+          "cardinality": "ONE",
+          "displayName": "governingPhase",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BlueprintPhase.blueprint-phase-has-policy-rule.KekkaiPolicyRule",
+          "objectTypeApiName": "BlueprintPhase",
           "status": "ACTIVE"
         },
         {
-          "apiName": "producedEntries",
+          "apiName": "evaluatedEnvelopes",
           "cardinality": "MANY",
-          "displayName": "producedEntries",
-          "linkTypeRid": "ri.KekkaiPolicyRule.policy-rule-produces-entry.AuditLedgerEntry",
-          "objectTypeApiName": "AuditLedgerEntry",
+          "displayName": "evaluatedEnvelopes",
+          "linkTypeRid": "ri.KekkaiPolicyRule.policy-rule-evaluates-netmap.NetmapEnvelope",
+          "objectTypeApiName": "NetmapEnvelope",
           "status": "ACTIVE"
         }
       ],
@@ -1524,7 +1682,7 @@
         "aliases": [],
         "apiName": "KekkaiPolicyRule",
         "datasources": [],
-        "description": "A deny-by-default ACL rule evaluated by the kekkai.acl pure function, mirroring the same code the TailnetGovernor uses for admission decisions.",
+        "description": "A deny-by-default ACL rule evaluated by the kekkai.acl pure function shared with the TailnetGovernor.",
         "displayName": "Kekkai Policy Rule",
         "icon": {
           "color": "#2D72D2",
@@ -1534,6 +1692,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KekkaiPolicyRule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1546,12 +1716,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "denyByDefault": {
+          "decision": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "DenyByDefault",
-            "rid": "ri.KekkaiPolicyRule.denyByDefault",
+            "displayName": "Decision",
+            "rid": "ri.KekkaiPolicyRule.decision",
             "status": {
               "type": "active"
             },
@@ -1582,6 +1752,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evaluationCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EvaluationCount",
+            "rid": "ri.KekkaiPolicyRule.evaluationCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1606,36 +1788,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastEvaluatedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastEvaluatedAt",
-            "rid": "ri.KekkaiPolicyRule.lastEvaluatedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KekkaiPolicyRule.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "organisationBoundary": {
+          "refusalReason": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OrganisationBoundary",
-            "rid": "ri.KekkaiPolicyRule.organisationBoundary",
+            "displayName": "RefusalReason",
+            "rid": "ri.KekkaiPolicyRule.refusalReason",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "refusalReasonCode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RefusalReasonCode",
-            "rid": "ri.KekkaiPolicyRule.refusalReasonCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KekkaiPolicyRule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1688,7 +1870,7 @@
     "NetmapEnvelope": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1697,10 +1879,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredNodes",
+          "apiName": "evaluatingRule",
+          "cardinality": "ONE",
+          "displayName": "evaluatingRule",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KekkaiPolicyRule.policy-rule-evaluates-netmap.NetmapEnvelope",
+          "objectTypeApiName": "KekkaiPolicyRule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "admittedNodes",
           "cardinality": "MANY",
-          "displayName": "coveredNodes",
-          "linkTypeRid": "ri.NetmapEnvelope.netmap-envelope-covers-node.TailnetNode",
+          "displayName": "admittedNodes",
+          "linkTypeRid": "ri.NetmapEnvelope.netmap-envelope-admits-tailnet-node.TailnetNode",
           "objectTypeApiName": "TailnetNode",
           "status": "ACTIVE"
         }
@@ -1719,24 +1910,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.NetmapEnvelope.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NetmapEnvelope.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "crossRepoByteParity": {
+          "createdAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "CrossRepoByteParity",
-            "rid": "ri.NetmapEnvelope.crossRepoByteParity",
+            "displayName": "CreatedAt",
+            "rid": "ri.NetmapEnvelope.createdAt",
             "status": {
               "type": "active"
             },
@@ -1791,12 +1982,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsVerified",
+            "rid": "ri.NetmapEnvelope.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "issuedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "IssuedAt",
             "rid": "ri.NetmapEnvelope.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NetmapEnvelope.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NetmapEnvelope.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1839,18 +2066,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "verificationStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VerificationStatus",
-            "rid": "ri.NetmapEnvelope.verificationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "verifiedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1873,7 +2088,7 @@
     "PaymentGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1882,10 +2097,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "recordedEntries",
+          "apiName": "triggeringNode",
+          "cardinality": "ONE",
+          "displayName": "triggeringNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.TailnetNode.tailnet-node-triggers-payment-gate.PaymentGate",
+          "objectTypeApiName": "TailnetNode",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "auditEntries",
           "cardinality": "MANY",
-          "displayName": "recordedEntries",
-          "linkTypeRid": "ri.PaymentGate.payment-gate-records-entry.AuditLedgerEntry",
+          "displayName": "auditEntries",
+          "linkTypeRid": "ri.PaymentGate.payment-gate-records-audit-entry.AuditLedgerEntry",
           "objectTypeApiName": "AuditLedgerEntry",
           "status": "ACTIVE"
         }
@@ -1894,7 +2118,7 @@
         "aliases": [],
         "apiName": "PaymentGate",
         "datasources": [],
-        "description": "An x402 payment gate that meters access to paid endpoints such as /x402/acl/decide.",
+        "description": "An x402 payment gate that charges for metered API access via the X402 facilitator.",
         "displayName": "Payment Gate",
         "icon": {
           "color": "#2D72D2",
@@ -1904,12 +2128,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "chargeCount": {
+          "amountWei": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "ChargeCount",
-            "rid": "ri.PaymentGate.chargeCount",
+            "displayName": "AmountWei",
+            "rid": "ri.PaymentGate.amountWei",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentGate.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1940,18 +2176,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "endpointPath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EndpointPath",
-            "rid": "ri.PaymentGate.endpointPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "entityId": {
             "dataType": {
               "type": "string"
@@ -1976,12 +2200,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "facilitatorAddress": {
+          "facilitatorUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FacilitatorAddress",
-            "rid": "ri.PaymentGate.facilitatorAddress",
+            "displayName": "FacilitatorUrl",
+            "rid": "ri.PaymentGate.facilitatorUrl",
             "status": {
               "type": "active"
             },
@@ -2000,24 +2224,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFree": {
+          "isCharged": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsFree",
-            "rid": "ri.PaymentGate.isFree",
+            "displayName": "IsCharged",
+            "rid": "ri.PaymentGate.isCharged",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastChargeAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastChargeAt",
-            "rid": "ri.PaymentGate.lastChargeAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payToAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayToAddress",
+            "rid": "ri.PaymentGate.payToAddress",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentGate.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2058,7 +2306,7 @@
     "TailnetNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2067,30 +2315,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatingRule",
+          "apiName": "admittingEnvelope",
           "cardinality": "ONE",
-          "displayName": "evaluatingRule",
+          "displayName": "admittingEnvelope",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KekkaiPolicyRule.policy-rule-evaluates-node.TailnetNode",
-          "objectTypeApiName": "KekkaiPolicyRule",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "coveringEnvelope",
-          "cardinality": "ONE",
-          "displayName": "coveringEnvelope",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.NetmapEnvelope.netmap-envelope-covers-node.TailnetNode",
+          "linkTypeRid": "ri.NetmapEnvelope.netmap-envelope-admits-tailnet-node.TailnetNode",
           "objectTypeApiName": "NetmapEnvelope",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingPhase",
-          "cardinality": "ONE",
-          "displayName": "governingPhase",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BlueprintPhase.blueprint-phase-governs-node.TailnetNode",
-          "objectTypeApiName": "BlueprintPhase",
+          "apiName": "paymentGates",
+          "cardinality": "MANY",
+          "displayName": "paymentGates",
+          "linkTypeRid": "ri.TailnetNode.tailnet-node-triggers-payment-gate.PaymentGate",
+          "objectTypeApiName": "PaymentGate",
           "status": "ACTIVE"
         }
       ],
@@ -2098,7 +2336,7 @@
         "aliases": [],
         "apiName": "TailnetNode",
         "datasources": [],
-        "description": "A node in the kekkai mesh network, represented by its public identity and connection state within the governed tailnet.",
+        "description": "A registered node in the zero-trust mesh overlay, tracked for admission and routing state.",
         "displayName": "Tailnet Node",
         "icon": {
           "color": "#2D72D2",
@@ -2108,12 +2346,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "connectionState": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConnectionState",
-            "rid": "ri.TailnetNode.connectionState",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TailnetNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2180,24 +2418,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSelfHosted": {
+          "isAdmitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSelfHosted",
-            "rid": "ri.TailnetNode.isSelfHosted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastSeenAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSeenAt",
-            "rid": "ri.TailnetNode.lastSeenAt",
+            "displayName": "IsAdmitted",
+            "rid": "ri.TailnetNode.isAdmitted",
             "status": {
               "type": "active"
             },
@@ -2216,12 +2442,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "noiseSessionActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "NoiseSessionActive",
-            "rid": "ri.TailnetNode.noiseSessionActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TailnetNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publicKeyFingerprint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PublicKeyFingerprint",
+            "rid": "ri.TailnetNode.publicKeyFingerprint",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.TailnetNode.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TailnetNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2520,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kekkaiTailnetGovernanceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kekkaiTailnetGovernanceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kekkai-tailnet-governance-to-repository-anchor.BlueprintPhase",
+          "objectTypeApiName": "BlueprintPhase",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kekkaiTailnetGovernanceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kekkaiTailnetGovernanceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kekkai-tailnet-governance-to-canonical-parent.BlueprintPhase",
+          "objectTypeApiName": "BlueprintPhase",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKekkai",
-    "description": "A zero-trust overlay network ontology modelling the public, key-less half of the kekkai mesh control plane — policy evaluation, envelope verification, payment gating, and audit-ledger recording for go",
-    "displayName": "Kekkai Governed Tailnet Ontology",
+    "description": "A zero-trust mesh control-plane ontology modelling blueprint phases, policy rules, netmap envelopes, payment gates, tailnet nodes, and append-only audit ledgers for the kekkai governed coordination su",
+    "displayName": "Kekkai Tailnet Governance Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kekkai-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

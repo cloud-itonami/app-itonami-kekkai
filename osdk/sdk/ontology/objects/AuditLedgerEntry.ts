@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PaymentGate } from './PaymentGate.js';
-import type { KekkaiPolicyRule } from './KekkaiPolicyRule.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +17,7 @@ import type {
 
 export namespace AuditLedgerEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,18 +25,24 @@ export namespace AuditLedgerEntry {
     | 'executionMode'
     | 'governanceStatus'
     | 'isImmutable'
-    | 'ledgerIndex'
-    | 'outcome'
-    | 'recordedAt'
+    | 'occurredAt'
+    | 'ontologyVerificationState'
+    | 'payloadHash'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingRule: $SingleLinkAccessor<KekkaiPolicyRule>;
-    readonly recordingGate: $SingleLinkAccessor<PaymentGate>;
+    readonly recordedGate: $SingleLinkAccessor<PaymentGate>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +88,27 @@ export namespace AuditLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LedgerIndex'
+     *   display name: 'OccurredAt'
      */
-    readonly ledgerIndex: $PropType['integer'] | undefined;
+    readonly occurredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Outcome'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly outcome: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'PayloadHash'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly payloadHash: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
     strictProps: AuditLedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuditLedgerEntry';
-    description: 'An append-only ledger record capturing policy decisions, envelope verifications, and payment events for transparency.';
+    description: 'An append-only ledger entry recording governance decisions, policy evaluations, and payment events.';
     displayName: 'Audit Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,24 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingRule: $ObjectMetadata.Link<KekkaiPolicyRule, false>;
-      recordingGate: $ObjectMetadata.Link<PaymentGate, false>;
+      recordedGate: $ObjectMetadata.Link<PaymentGate, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +223,27 @@ export interface AuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LedgerIndex'
+       *   display name: 'OccurredAt'
        */
-      ledgerIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Outcome'
+       *   display name: 'OntologyVerificationState'
        */
-      outcome: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'PayloadHash'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

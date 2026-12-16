@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KekkaiPolicyRule } from './KekkaiPolicyRule.js';
 import type { NetmapEnvelope } from './NetmapEnvelope.js';
-import type { BlueprintPhase } from './BlueprintPhase.js';
+import type { PaymentGate } from './PaymentGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,32 +18,33 @@ import type {
 
 export namespace TailnetNode {
   export type PropertyKeys =
-    | 'connectionState'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSelfHosted'
-    | 'lastSeenAt'
+    | 'isAdmitted'
     | 'nodeName'
-    | 'noiseSessionActive'
+    | 'ontologyVerificationState'
+    | 'publicKeyFingerprint'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveringEnvelope: $SingleLinkAccessor<NetmapEnvelope>;
-    readonly evaluatingRule: $SingleLinkAccessor<KekkaiPolicyRule>;
-    readonly governingPhase: $SingleLinkAccessor<BlueprintPhase>;
+    readonly admittingEnvelope: $SingleLinkAccessor<NetmapEnvelope>;
+    readonly paymentGates: PaymentGate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConnectionState'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly connectionState: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +78,9 @@ export namespace TailnetNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsSelfHosted'
+     *   display name: 'IsAdmitted'
      */
-    readonly isSelfHosted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastSeenAt'
-     */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly isAdmitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +90,27 @@ export namespace TailnetNode {
     /**
      *   property status: active
      *
-     *   display name: 'NoiseSessionActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly noiseSessionActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicKeyFingerprint'
+     */
+    readonly publicKeyFingerprint: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +153,7 @@ export interface TailnetNode extends $ObjectTypeDefinition {
     strictProps: TailnetNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TailnetNode';
-    description: 'A node in the kekkai mesh network, represented by its public identity and connection state within the governed tailnet.';
+    description: 'A registered node in the zero-trust mesh overlay, tracked for admission and routing state.';
     displayName: 'Tailnet Node';
     icon: {
       type: 'blueprint';
@@ -150,15 +162,14 @@ export interface TailnetNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveringEnvelope: $ObjectMetadata.Link<NetmapEnvelope, false>;
-      evaluatingRule: $ObjectMetadata.Link<KekkaiPolicyRule, false>;
-      governingPhase: $ObjectMetadata.Link<BlueprintPhase, false>;
+      admittingEnvelope: $ObjectMetadata.Link<NetmapEnvelope, false>;
+      paymentGates: $ObjectMetadata.Link<PaymentGate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,9 +178,9 @@ export interface TailnetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConnectionState'
+       *   display name: 'CanonicalTargetId'
        */
-      connectionState: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +214,9 @@ export interface TailnetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSelfHosted'
+       *   display name: 'IsAdmitted'
        */
-      isSelfHosted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastSeenAt'
-       */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isAdmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +226,27 @@ export interface TailnetNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NoiseSessionActive'
+       *   display name: 'OntologyVerificationState'
        */
-      noiseSessionActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicKeyFingerprint'
+       */
+      publicKeyFingerprint: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

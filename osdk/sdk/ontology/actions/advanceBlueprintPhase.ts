@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceBlueprintPhase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    activatedAt: {
+      displayName: 'ActivatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +53,35 @@ export namespace advanceBlueprintPhase {
       nullable: false;
       type: 'string';
     };
-    isPublicOss: {
-      displayName: 'IsPublicOss';
+    isCurrent: {
+      displayName: 'IsCurrent';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    phaseName: {
-      displayName: 'PhaseName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    phaseLabel: {
+      displayName: 'PhaseLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    phaseStatus: {
-      displayName: 'PhaseStatus';
+    phaseNumber: {
+      displayName: 'PhaseNumber';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,12 @@ export namespace advanceBlueprintPhase {
   };
 
   /**
-   * Transitions a blueprint phase to the next status, recording startedAt or completedAt as appropriate.
+   * Moves the blueprint to the next phase, marking the current phase as no longer active and activating the successor.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +115,15 @@ export namespace advanceBlueprintPhase {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublicOss?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCurrent: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly phaseName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly phaseStatus: ActionParam.PrimitiveType<'string'>;
+    readonly phaseLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly phaseNumber: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace advanceBlueprintPhase {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a blueprint phase to the next status, recording startedAt or completedAt as appropriate.
+     * Moves the blueprint to the next phase, marking the current phase as no longer active and activating the successor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceBlueprintPhase.Params,
@@ -132,29 +148,31 @@ export namespace advanceBlueprintPhase {
 }
 
 /**
- * Transitions a blueprint phase to the next status, recording startedAt or completedAt as appropriate.
+ * Moves the blueprint to the next phase, marking the current phase as no longer active and activating the successor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublicOss]
- * @param {ActionParam.PrimitiveType<"string">} phaseName
- * @param {ActionParam.PrimitiveType<"string">} phaseStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"boolean">} isCurrent
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} phaseLabel
+ * @param {ActionParam.PrimitiveType<"integer">} phaseNumber
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceBlueprintPhase extends ActionDefinition<advanceBlueprintPhase.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceBlueprintPhase';
-    description: 'Transitions a blueprint phase to the next status, recording startedAt or completedAt as appropriate.';
+    description: 'Moves the blueprint to the next phase, marking the current phase as no longer active and activating the successor.';
     displayName: 'Advance Blueprint Phase';
     modifiedEntities: {
       BlueprintPhase: {
