@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TailnetNode } from './TailnetNode.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type { BlueprintPhase } from './BlueprintPhase.js';
+import type { NetmapEnvelope } from './NetmapEnvelope.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,33 @@ import type {
 
 export namespace KekkaiPolicyRule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'denyByDefault'
+    | 'decision'
     | 'egressPermitted'
     | 'entityId'
+    | 'evaluationCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastEvaluatedAt'
-    | 'organisationBoundary'
-    | 'refusalReasonCode'
+    | 'ontologyVerificationState'
+    | 'refusalReason'
+    | 'repositoryAnchorId'
     | 'ruleName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedNodes: TailnetNode.ObjectSet;
-    readonly producedEntries: AuditLedgerEntry.ObjectSet;
+    readonly evaluatedEnvelopes: NetmapEnvelope.ObjectSet;
+    readonly governingPhase: $SingleLinkAccessor<BlueprintPhase>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,9 +54,9 @@ export namespace KekkaiPolicyRule {
     /**
      *   property status: active
      *
-     *   display name: 'DenyByDefault'
+     *   display name: 'Decision'
      */
-    readonly denyByDefault: $PropType['boolean'] | undefined;
+    readonly decision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,6 +72,12 @@ export namespace KekkaiPolicyRule {
     /**
      *   property status: active
      *
+     *   display name: 'EvaluationCount'
+     */
+    readonly evaluationCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,21 +90,21 @@ export namespace KekkaiPolicyRule {
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrganisationBoundary'
+     *   display name: 'RefusalReason'
      */
-    readonly organisationBoundary: $PropType['string'] | undefined;
+    readonly refusalReason: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RefusalReasonCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly refusalReasonCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface KekkaiPolicyRule extends $ObjectTypeDefinition {
     strictProps: KekkaiPolicyRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KekkaiPolicyRule';
-    description: 'A deny-by-default ACL rule evaluated by the kekkai.acl pure function, mirroring the same code the TailnetGovernor uses for admission decisions.';
+    description: 'A deny-by-default ACL rule evaluated by the kekkai.acl pure function shared with the TailnetGovernor.';
     displayName: 'Kekkai Policy Rule';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface KekkaiPolicyRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedNodes: $ObjectMetadata.Link<TailnetNode, true>;
-      producedEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
+      evaluatedEnvelopes: $ObjectMetadata.Link<NetmapEnvelope, true>;
+      governingPhase: $ObjectMetadata.Link<BlueprintPhase, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,9 +190,9 @@ export interface KekkaiPolicyRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DenyByDefault'
+       *   display name: 'Decision'
        */
-      denyByDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
+      decision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,6 +208,12 @@ export interface KekkaiPolicyRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EvaluationCount'
+       */
+      evaluationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,21 +226,21 @@ export interface KekkaiPolicyRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrganisationBoundary'
+       *   display name: 'RefusalReason'
        */
-      organisationBoundary: $PropertyDef<'string', 'nullable', 'single'>;
+      refusalReason: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RefusalReasonCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      refusalReasonCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

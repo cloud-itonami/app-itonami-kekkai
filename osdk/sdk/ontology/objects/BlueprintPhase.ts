@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TailnetNode } from './TailnetNode.js';
+import type { KekkaiPolicyRule } from './KekkaiPolicyRule.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +19,40 @@ import type {
 
 export namespace BlueprintPhase {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'activatedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublicOss'
-    | 'phaseName'
-    | 'phaseStatus'
-    | 'startedAt'
+    | 'isCurrent'
+    | 'ontologyVerificationState'
+    | 'phaseLabel'
+    | 'phaseNumber'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedNodes: TailnetNode.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly policyRules: KekkaiPolicyRule.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'ActivatedAt'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +86,33 @@ export namespace BlueprintPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublicOss'
+     *   display name: 'IsCurrent'
      */
-    readonly isPublicOss: $PropType['boolean'] | undefined;
+    readonly isCurrent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly phaseName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseStatus'
+     *   display name: 'PhaseLabel'
      */
-    readonly phaseStatus: $PropType['string'] | undefined;
+    readonly phaseLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'PhaseNumber'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly phaseNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +155,7 @@ export interface BlueprintPhase extends $ObjectTypeDefinition {
     strictProps: BlueprintPhase.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BlueprintPhase';
-    description: 'A phase in the kekkai Open Business Blueprint lifecycle, tracking implementation status and governance milestones.';
+    description: 'A discrete phase in the Open Business Blueprint lifecycle for the kekkai mount, tracking progression from partial to implemented.';
     displayName: 'Blueprint Phase';
     icon: {
       type: 'blueprint';
@@ -146,13 +164,15 @@ export interface BlueprintPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedNodes: $ObjectMetadata.Link<TailnetNode, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      policyRules: $ObjectMetadata.Link<KekkaiPolicyRule, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +181,15 @@ export interface BlueprintPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'ActivatedAt'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +223,33 @@ export interface BlueprintPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublicOss'
+       *   display name: 'IsCurrent'
        */
-      isPublicOss: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseName'
+       *   display name: 'OntologyVerificationState'
        */
-      phaseName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseStatus'
+       *   display name: 'PhaseLabel'
        */
-      phaseStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      phaseLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'PhaseNumber'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      phaseNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

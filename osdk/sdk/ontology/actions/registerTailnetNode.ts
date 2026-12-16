@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerTailnetNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    connectionState: {
-      displayName: 'ConnectionState';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,17 +47,11 @@ export namespace registerTailnetNode {
       nullable: false;
       type: 'string';
     };
-    isSelfHosted: {
-      displayName: 'IsSelfHosted';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
+    isAdmitted: {
+      displayName: 'IsAdmitted';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'boolean';
     };
     nodeName: {
       displayName: 'NodeName';
@@ -65,11 +59,29 @@ export namespace registerTailnetNode {
       nullable: false;
       type: 'string';
     };
-    noiseSessionActive: {
-      displayName: 'NoiseSessionActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    publicKeyFingerprint: {
+      displayName: 'PublicKeyFingerprint';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,10 @@ export namespace registerTailnetNode {
   };
 
   /**
-   * Registers a new node in the governed tailnet, establishing its MagicDNS name and initial connection state.
+   * Registers a new node in the zero-trust mesh overlay and initiates the admission check sequence.
    */
   export interface Params {
-    readonly connectionState: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +113,17 @@ export namespace registerTailnetNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSelfHosted?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lastSeenAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isAdmitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly nodeName: ActionParam.PrimitiveType<'string'>;
 
-    readonly noiseSessionActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publicKeyFingerprint: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerTailnetNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new node in the governed tailnet, establishing its MagicDNS name and initial connection state.
+     * Registers a new node in the zero-trust mesh overlay and initiates the admission check sequence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerTailnetNode.Params,
@@ -132,29 +148,31 @@ export namespace registerTailnetNode {
 }
 
 /**
- * Registers a new node in the governed tailnet, establishing its MagicDNS name and initial connection state.
+ * Registers a new node in the zero-trust mesh overlay and initiates the admission check sequence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} connectionState
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSelfHosted]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastSeenAt
+ * @param {ActionParam.PrimitiveType<"boolean">} isAdmitted
  * @param {ActionParam.PrimitiveType<"string">} nodeName
- * @param {ActionParam.PrimitiveType<"boolean">} [noiseSessionActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} publicKeyFingerprint
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerTailnetNode extends ActionDefinition<registerTailnetNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerTailnetNode';
-    description: 'Registers a new node in the governed tailnet, establishing its MagicDNS name and initial connection state.';
+    description: 'Registers a new node in the zero-trust mesh overlay and initiates the admission check sequence.';
     displayName: 'Register Tailnet Node';
     modifiedEntities: {
       TailnetNode: {

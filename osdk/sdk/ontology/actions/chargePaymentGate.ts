@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace chargePaymentGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chargeCount: {
-      displayName: 'ChargeCount';
+    amountWei: {
+      displayName: 'AmountWei';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,12 +35,6 @@ export namespace chargePaymentGate {
       nullable: false;
       type: 'boolean';
     };
-    endpointPath: {
-      displayName: 'EndpointPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
@@ -47,8 +47,8 @@ export namespace chargePaymentGate {
       nullable: false;
       type: 'string';
     };
-    facilitatorAddress: {
-      displayName: 'FacilitatorAddress';
+    facilitatorUrl: {
+      displayName: 'FacilitatorUrl';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +59,29 @@ export namespace chargePaymentGate {
       nullable: false;
       type: 'string';
     };
-    isFree: {
-      displayName: 'IsFree';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastChargeAt: {
-      displayName: 'LastChargeAt';
+    isCharged: {
+      displayName: 'IsCharged';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    payToAddress: {
+      displayName: 'PayToAddress';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace chargePaymentGate {
   };
 
   /**
-   * Processes an x402 payment charge through the gate, incrementing chargeCount and updating lastChargeAt.
+   * Initiates an x402 charge against the facilitator for a metered API request and records the payment outcome.
    */
   export interface Params {
-    readonly chargeCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly amountWei: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointPath: ActionParam.PrimitiveType<'string'>;
-
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly facilitatorAddress: ActionParam.PrimitiveType<'string'>;
+    readonly facilitatorUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFree: ActionParam.PrimitiveType<'boolean'>;
+    readonly isCharged?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastChargeAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly payToAddress: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace chargePaymentGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Processes an x402 payment charge through the gate, incrementing chargeCount and updating lastChargeAt.
+     * Initiates an x402 charge against the facilitator for a metered API request and records the payment outcome.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: chargePaymentGate.Params,
@@ -132,29 +148,31 @@ export namespace chargePaymentGate {
 }
 
 /**
- * Processes an x402 payment charge through the gate, incrementing chargeCount and updating lastChargeAt.
+ * Initiates an x402 charge against the facilitator for a metered API request and records the payment outcome.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [chargeCount]
+ * @param {ActionParam.PrimitiveType<"double">} amountWei
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointPath
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} facilitatorAddress
+ * @param {ActionParam.PrimitiveType<"string">} facilitatorUrl
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isFree
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastChargeAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCharged]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} payToAddress
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface chargePaymentGate extends ActionDefinition<chargePaymentGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'chargePaymentGate';
-    description: 'Processes an x402 payment charge through the gate, incrementing chargeCount and updating lastChargeAt.';
+    description: 'Initiates an x402 charge against the facilitator for a metered API request and records the payment outcome.';
     displayName: 'Charge Payment Gate';
     modifiedEntities: {
       PaymentGate: {

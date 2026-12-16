@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   AuditLedgerEntry,
   BlueprintPhase,
+  RepositoryAnchor,
   KekkaiPolicyRule,
   NetmapEnvelope,
+  SekaiShushuDomain,
   PaymentGate,
   TailnetNode,
 } from './ontology/objects.js';

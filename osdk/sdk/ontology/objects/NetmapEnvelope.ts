@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { KekkaiPolicyRule } from './KekkaiPolicyRule.js';
 import type { TailnetNode } from './TailnetNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,36 +18,39 @@ import type {
 
 export namespace NetmapEnvelope {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'crossRepoByteParity'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'issuedAt'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'signatureAlgorithm'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationStatus'
     | 'verifiedAt';
 
   export interface Links {
-    readonly coveredNodes: TailnetNode.ObjectSet;
+    readonly admittedNodes: TailnetNode.ObjectSet;
+    readonly evaluatingRule: $SingleLinkAccessor<KekkaiPolicyRule>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CrossRepoByteParity'
+     *   display name: 'CreatedAt'
      */
-    readonly crossRepoByteParity: $PropType['boolean'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,6 +84,24 @@ export namespace NetmapEnvelope {
     /**
      *   property status: active
      *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SignatureAlgorithm'
      */
     readonly signatureAlgorithm: $PropType['string'] | undefined;
@@ -95,12 +117,6 @@ export namespace NetmapEnvelope {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationStatus'
-     */
-    readonly verificationStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,13 +162,14 @@ export interface NetmapEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredNodes: $ObjectMetadata.Link<TailnetNode, true>;
+      admittedNodes: $ObjectMetadata.Link<TailnetNode, true>;
+      evaluatingRule: $ObjectMetadata.Link<KekkaiPolicyRule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +178,15 @@ export interface NetmapEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CrossRepoByteParity'
+       *   display name: 'CreatedAt'
        */
-      crossRepoByteParity: $PropertyDef<'boolean', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,6 +220,24 @@ export interface NetmapEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SignatureAlgorithm'
        */
       signatureAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,12 +253,6 @@ export interface NetmapEnvelope extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationStatus'
-       */
-      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

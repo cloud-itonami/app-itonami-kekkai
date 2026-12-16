@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { TailnetNode } from './TailnetNode.js';
 import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,30 +18,39 @@ import type {
 
 export namespace PaymentGate {
   export type PropertyKeys =
-    | 'chargeCount'
+    | 'amountWei'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointPath'
     | 'entityId'
     | 'executionMode'
-    | 'facilitatorAddress'
+    | 'facilitatorUrl'
     | 'governanceStatus'
-    | 'isFree'
-    | 'lastChargeAt'
+    | 'isCharged'
+    | 'ontologyVerificationState'
+    | 'payToAddress'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly recordedEntries: AuditLedgerEntry.ObjectSet;
+    readonly auditEntries: AuditLedgerEntry.ObjectSet;
+    readonly triggeringNode: $SingleLinkAccessor<TailnetNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChargeCount'
+     *   display name: 'AmountWei'
      */
-    readonly chargeCount: $PropType['integer'] | undefined;
+    readonly amountWei: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +66,6 @@ export namespace PaymentGate {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointPath'
-     */
-    readonly endpointPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -74,9 +78,9 @@ export namespace PaymentGate {
     /**
      *   property status: active
      *
-     *   display name: 'FacilitatorAddress'
+     *   display name: 'FacilitatorUrl'
      */
-    readonly facilitatorAddress: $PropType['string'] | undefined;
+    readonly facilitatorUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +90,27 @@ export namespace PaymentGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsFree'
+     *   display name: 'IsCharged'
      */
-    readonly isFree: $PropType['boolean'] | undefined;
+    readonly isCharged: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastChargeAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastChargeAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayToAddress'
+     */
+    readonly payToAddress: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface PaymentGate extends $ObjectTypeDefinition {
     strictProps: PaymentGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PaymentGate';
-    description: 'An x402 payment gate that meters access to paid endpoints such as /x402/acl/decide.';
+    description: 'An x402 payment gate that charges for metered API access via the X402 facilitator.';
     displayName: 'Payment Gate';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface PaymentGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      recordedEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
+      auditEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
+      triggeringNode: $ObjectMetadata.Link<TailnetNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +178,15 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChargeCount'
+       *   display name: 'AmountWei'
        */
-      chargeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      amountWei: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +202,6 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointPath'
-       */
-      endpointPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -197,9 +214,9 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FacilitatorAddress'
+       *   display name: 'FacilitatorUrl'
        */
-      facilitatorAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      facilitatorUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +226,27 @@ export interface PaymentGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFree'
+       *   display name: 'IsCharged'
        */
-      isFree: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCharged: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastChargeAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastChargeAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayToAddress'
+       */
+      payToAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
